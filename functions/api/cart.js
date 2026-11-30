@@ -2,7 +2,7 @@
  * GET /api/cart —— 返回与 __BP_CART__ 完全一致的结构（契约 §5.2）
  * 单号由服务端 cookie 维持，保证 /api/checkout 回包与页面单号一致。
  */
-import { readOrder, ensureOrder } from './_order.js';
+import { ensureOrder } from './_order.js';
 
 export async function onRequestGet(context) {
   const { request } = context;
