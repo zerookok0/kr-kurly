@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    KURLY clone — 상품 상세
    ========================================================================== */
 (function (global) {
@@ -40,16 +40,59 @@
     var r = p.rate || K.rate(sale, list);
     return (
       '<div class="k-pd-pricebox">' +
-      '<div class="k-pd-price-row"><div class="k-pd-price">' +
-      (r ? '<span class="k-pd-rate">' + r + '%</span>' : '') +
-      '<span class="k-pd-sale">' + money(sale) + (p.multi ? '~' : '') + '</span>' +
-      (list && list > sale ? '<span class="k-pd-list">' + money(list) + '</span>' : '') +
-      '</div></div>' +
+      '<div class="k-pd-origin">' +
+      (list && list > sale ? '<b>' + money(list) + '</b>' : '<b>' + money(sale) + '</b>') +
+      '</div>' +
+      (list && list > sale
+        ? '<div class="k-pd-final"><span class="k-pd-rate">-' + r + '%</span><span class="k-pd-sale">' + money(sale) + (p.multi ? '~' : '') + '</span></div>'
+        : '') +
       (p.unitPrice ? '<p class="k-pd-unit">' + esc(p.unitPrice) + '</p>' : '') +
       (p.volume || p.salesUnit
         ? '<p class="k-pd-unit">' + esc([p.volume, p.salesUnit].filter(Boolean).join(' / ')) + '</p>'
         : '') +
       '</div>'
+    );
+  }
+
+  /* 배송 타입 탭（샛별배송 / 낮배송 …） */
+  function deliveryTabsHTML(p) {
+    var list = (p.delivery || []).filter(Boolean);
+    if (!list.length) list = [{ type: 'DAWN', label: '샛별배송', guide: '', fee: '3,000원 (4만원 이상 무료)' }];
+    return (
+      '<div class="k-pd-dtabs" data-dtabs>' +
+      list
+        .map(function (d, i) {
+          return (
+            '<button type="button" class="' + (i === 0 ? 'is-active' : '') + '" data-dtab="' + i + '">' + esc(d.label || '샛별배송') + '</button>'
+          );
+        })
+        .join('') +
+      '</div>'
+    );
+  }
+
+  /* 상품 정보 rows（판매자/중량/원산지/유통기한…） */
+  function infoRowsHTML(p) {
+    var rows = [
+      ['판매자', p.seller || '-'],
+      ['판매단위', p.salesUnit || '-'],
+      ['중량/용량', p.volume || '-'],
+      ['원산지', p.origin || '-'],
+      ['유통기한', p.expiration || '-'],
+      ['보관방법', (p.storage || []).join(', ') || '-'],
+      ['알레르기', p.allergy || '-'],
+    ].filter(function (r) {
+      return r[1] && r[1] !== '-';
+    });
+    if (!rows.length) return '';
+    return (
+      '<dl class="k-pd-specs">' +
+      rows
+        .map(function (r) {
+          return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(String(r[1]).slice(0, 120)) + '</dd>';
+        })
+        .join('') +
+      '</dl>'
     );
   }
 
@@ -282,6 +325,9 @@
             .join('') +
           '</div>'
         : '') +
+      (p.brand && p.brand.name
+        ? '<a class="k-pd-brand" href="/collections/brand"><img src="' + esc(p.brand.image || '') + '" alt=""><span>' + esc(p.brand.name) + ' ›</span><em>브랜드관</em></a>'
+        : '') +
       '</div>' +
       '<div class="k-pd-info">' +
       (badgeHTML(p) ? '<div style="margin-bottom:8px;display:flex;gap:4px">' + badgeHTML(p) + '</div>' : '') +
@@ -292,6 +338,8 @@
       '<span style="font-size:11.5px;color:#999;display:inline-flex;align-items:center;gap:4px">리뷰 ' + K.reviewLabel(p.reviewCount) + '</span>' +
       '</div>' +
       priceHTML(p) +
+      deliveryTabsHTML(p) +
+      infoRowsHTML(p) +
       benefitHTML(p) +
       deliveryHTML(p) +
       optionHTML(p) +

@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    KURLY clone — 设计令牌与组件样式（1:1 还原）
    브랜드: #5f0080 / 보조: #bd76ff / 가격: #fa622f / 본문: #333
    ========================================================================== */
@@ -3913,5 +3913,159 @@ p {
   #bp-submit {
     height: 48px;
     font-size: 15px;
+  }
+}
+
+/* ==========================================================================
+   상품 상세（데스크톱 1:1：가격 블록 / 배송 탭 / 정보 rows / 브랜드 행 / 4 列 탭）
+   ========================================================================== */
+.k-pd-origin {
+  font-size: 24px;
+  line-height: 32px;
+  color: #333;
+  margin-bottom: 2px;
+}
+
+.k-pd-origin b {
+  font-weight: 700;
+}
+
+.k-pd-final {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.k-pd-final .k-pd-rate {
+  font-size: 24px;
+  font-weight: 700;
+  color: #fa622f;
+  line-height: 32px;
+}
+
+.k-pd-final .k-pd-sale {
+  font-size: 24px;
+  font-weight: 700;
+  color: #222;
+  line-height: 32px;
+}
+
+.k-pd-dtabs {
+  display: flex;
+  gap: 0;
+  margin: 14px 0 4px;
+  border-bottom: 1px solid #e3e3e3;
+}
+
+.k-pd-dtabs button {
+  position: relative;
+  padding: 10px 16px;
+  font-size: 13px;
+  color: #999;
+  font-weight: 500;
+}
+
+.k-pd-dtabs button.is-active {
+  color: #333;
+  font-weight: 700;
+}
+
+.k-pd-dtabs button.is-active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: #333;
+}
+
+.k-pd-specs {
+  margin: 14px 0 0;
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 8px 12px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.k-pd-specs dt {
+  color: #999;
+}
+
+.k-pd-specs dd {
+  margin: 0;
+  color: #333;
+  word-break: break-all;
+}
+
+.k-pd-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid #eee;
+  border-radius: 4px;
+  font-size: 12px;
+  color: #333;
+}
+
+.k-pd-brand img {
+  width: 28px;
+  height: 28px;
+  object-fit: cover;
+  border-radius: 4px;
+  background: #f7f7f7;
+}
+
+.k-pd-brand span {
+  font-weight: 600;
+}
+
+.k-pd-brand em {
+  margin-left: auto;
+  font-style: normal;
+  color: #999;
+  font-size: 11px;
+}
+
+/* 탭 4 等分（原站整条 border + 等宽） */
+.k-pd-tabs {
+  display: flex;
+  border-top: 1px solid #eee;
+  border-bottom: 1px solid #e3e3e3;
+  margin: 24px 0 0;
+}
+
+.k-pd-tabs button {
+  flex: 1;
+  text-align: center;
+  padding: 16px 0;
+  font-size: 14px;
+  color: #999;
+  font-weight: 500;
+}
+
+.k-pd-tabs button.is-active {
+  color: #5f0080;
+  font-weight: 700;
+}
+
+.k-pd-tabs button.is-active::after {
+  height: 2px;
+}
+
+@media (max-width: 719px) {
+  .k-pd-origin,
+  .k-pd-origin b,
+  .k-pd-final .k-pd-rate,
+  .k-pd-final .k-pd-sale {
+    font-size: 20px;
+    line-height: 27px;
+  }
+  .k-pd-specs {
+    grid-template-columns: 76px minmax(0, 1fr);
   }
 }
