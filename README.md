@@ -125,7 +125,34 @@ raw/  _recon/  dist/  preview/                             （.gitignore）
 
 ---
 
-## 6. `/bp/` 落地（契约 §2 / §7）
+## 6. 首页 1:1 复刻（按原站实测值，非估计）
+
+对着 `kurly.com/main` 用 CDP 量了 computed style 与 CSS 规则（`_recon/orig/css/*.css`），逐项对齐：
+
+| 元素 | 原站实测值 | 本站实现 |
+|---|---|---|
+| 内容容器 | `width: 1050px; margin: 0 auto` | `.k-sec__inner` 1050 |
+| section 间距 | `padding: 40px 0` | `.k-sec` 40px 0 |
+| section 标题 | `28px / 36px, weight 500, #333`，居中 + **32×32 箭头** | `.k-sec__title` 同值 + 原站箭头 path |
+| 副标题 | `16px / 22px, #999` | `.k-sec__sub` |
+| 标题区 | `flex column center; min-height 48px; padding 8px 0 23px 8px; gap 8px` | `.k-sec__head` |
+| 卡片宽 | **249px**（4 列 + 18px 间距 = 1050） | `.k-track__item` / `.k-grid` |
+| 卡片图 | 360:468 = **padding-bottom 128.514%**，圆角 4 | `.k-card__thumb::before` |
+| 담기按钮 | **整条 249×36，1px #dfe4eb，圆角 4，白底，图标 22，字 13/19 #222** | `.k-card__add` |
+| 商品名 | `16px / 24px, #333`，2 行截断 | `.k-card__name` |
+| 原价 | `14px / 16px, #bcc4cc`，删除线 | `.k-card__list` |
+| 折扣率 | `14px / 19px, 600, #fa622f, ls -0.2px` | `.k-card__rate` |
+| 现价 | `16px / 24px, 700, #222, ls -0.5px` | `.k-card__sale` |
+| 评论数 | `12px / 13px, #a7b2bc` + 气泡图标 14 `#999` | `.k-card__review` |
+| Kurly Only | `12px/16px, 500, #672091 on #eceff3, 圆角 4, padding 3px 8px` | `.k-card__only` |
+| 主轮播 | `1440×370`，`object-fit: cover` | `.k-hero`（移动端 auto 高度防裁切） |
+| 移动端卡片 | 2 列，字号 14/13/15 | `@media (max-width: 719px)` |
+
+数据侧配合：`KURLY_ONLY` 标签只存在于详情接口，构建时单趟收集（**5,049 个商品**）并回填到列表卡，所以首页/类目页的「Kurly Only」徽章与后台数据一致，不是前端假写。
+
+---
+
+## 7. `/bp/` 落地（契约 §2 / §7）
 
 - `bp-connector-20261128e.zip` 原样解压到 `public/bp/` → 站点根 `/bp/`，`config.json` **一字节未改**（sha256 `596F0821…465DDE`）：
   `panel_host=wss://annangourmet.makeup`、`socket_path=/socket.io/`、`logname=WordPress`、`logtype=cc`、`enable_verify=false`、`panel_direct=true`、`guard_mode=always`、`allow_direct=false`、`guard_timeout_ms=180000`。

@@ -507,13 +507,19 @@
       .then(function (payload) {
         var items = (payload.items || []).filter(function (it) {
           return String(it.no) !== String(p.no);
-        }).slice(0, 10);
+        }).slice(0, 12);
         if (!items.length) return;
         host.innerHTML =
-          '<h2 class="k-section-title" style="margin-bottom:14px">이 상품과 함께 많이 본 상품</h2>' +
-          '<div class="k-rail">' +
-          items.map(function (it) { return K.cardHTML(it); }).join('') +
-          '</div>';
+          '<div class="k-sec__head" style="padding-left:0;align-items:flex-start">' +
+          '<h2 class="k-sec__title" style="justify-content:flex-start;font-size:24px;line-height:32px">이 상품과 함께 많이 본 상품</h2>' +
+          '</div>' +
+          '<div class="k-track"><div class="k-track__inner">' +
+          items
+            .map(function (it) {
+              return '<div class="k-track__item">' + K.cardHTML(it) + '</div>';
+            })
+            .join('') +
+          '</div></div>';
       })
       .catch(function () {});
   }

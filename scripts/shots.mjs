@@ -127,6 +127,15 @@ for (const s of SHOTS) {
     await ev(`(()=>{const el=document.querySelector('${s.click}'); if(el) el.click(); return !!el;})()`);
     await sleep(1200);
   }
+  if (s.full) {
+    /* 慢滚动触发全部懒加载图片，再回到顶部截整页 */
+    const hh = await ev('document.body.scrollHeight');
+    for (let y = 0; y < hh; y += 700) {
+      await ev(`window.scrollTo(0, ${y})`);
+      await sleep(320);
+    }
+    await sleep(1500);
+  }
   await ev('window.scrollTo(0, 900)');
   await sleep(700);
   await ev('window.scrollTo(0, 0)');

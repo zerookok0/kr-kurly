@@ -49,7 +49,7 @@ function stickerList(p) {
     .filter((s) => s.text);
 }
 
-function cardLite(p, cats) {
+function cardLite(p, cats, onlySet) {
   const stickers = stickerList(p);
   const coupon = stickers.filter((s) => s.type === 'COUPON').map((s) => s.text).join(' ');
   return {
@@ -67,8 +67,14 @@ function cardLite(p, cats) {
     stickers,
     coupon: coupon && coupon.length < 26 ? coupon : '',
     deliveryType: (p.delivery_type_infos && p.delivery_type_infos[0] && p.delivery_type_infos[0].type) || 'DAWN',
+    only: !!(onlySet && onlySet.has(p.no)),
     cats: cats || [],
   };
+}
+
+/* KURLY_ONLY 只在详情里 → 由 buildShards 单趟收集（避免二次读 10 万文件） */
+function emptyOnlySet() {
+  return new Set();
 }
 
 /* ------------------------------ 1. menu ------------------------------ */
@@ -130,7 +136,7 @@ function buildProducts() {
 }
 
 /* ------------------------------ 4. 카테고리 리스트 ------------------------------ */
-function buildCategoryLists(roots, byNo) {
+function buildCategoryLists(roots, byNo, onlySet) {
   const outDir = path.join(PUB, 'lists');
   ensure(outDir);
 
@@ -141,7 +147,7 @@ function buildCategoryLists(roots, byNo) {
     const items = [];
     for (const f of fs.readdirSync(dir)) {
       const page = readJSON(path.join(dir, f));
-      for (const p of page.data || []) items.push(cardLite(p, [code]));
+      for (const p of page.data || []) items.push(cardLite(p, [code], onlySet));
     }
     return items;
   }
@@ -204,7 +210,7 @@ function collectionTitles() {
   return map;
 }
 
-function buildCollectionLists() {
+function buildCollectionLists(onlySet) {
   const dir = path.join(RAW, 'collections');
   if (!fs.existsSync(dir)) {
     console.log('collections 未抓取，跳过');
@@ -219,7 +225,7 @@ function buildCollectionLists() {
     const items = [];
     for (const f of files) {
       const page = readJSON(path.join(dir, code, f));
-      for (const p of page.data || []) items.push(cardLite(p, []));
+      for (const p of page.data || []) items.push(cardLite(p, [], onlySet));
     }
     if (!items.length) continue;
     writeJSON(path.join(outDir, `coll-${code}.json`), {
@@ -241,6 +247,7 @@ function buildShards(byNo) {
   ensure(dir);
   const buckets = new Map();
   const detailDir = path.join(RAW, 'detail');
+  const onlySet = new Set();
   let found = 0;
   if (fs.existsSync(detailDir)) {
     for (const sub of fs.readdirSync(detailDir)) {
@@ -251,6 +258,7 @@ function buildShards(byNo) {
         if (!no) continue;
         const rec = readJSON(path.join(subDir, f));
         if (!rec) continue;
+        if ((rec.tags || []).some((t) => t && (t.type === 'KURLY_ONLY' || t.name === 'Kurly Only'))) onlySet.add(rec.no);
         const b = no % BUCKETS;
         if (!buckets.has(b)) buckets.set(b, {});
         buckets.get(b)[no] = rec;
@@ -265,7 +273,8 @@ function buildShards(byNo) {
     bytes += buf.length;
   }
   console.log(`p/*.json.gz  ${buckets.size} 个分片，${found} 个商品，${(bytes / 1024 / 1024).toFixed(1)} MB`);
-  return { found, bytes };
+  console.log(`Kurly Only 标记：${onlySet.size} 个商品`);
+  return { found, bytes, onlySet };
 }
 
 /* ------------------------------ 7. 搜索索引 ------------------------------ */
@@ -315,9 +324,10 @@ const t0 = Date.now();
 const roots = buildMenu();
 buildHome();
 const { products } = buildProducts();
-buildCategoryLists(roots, null);
-buildCollectionLists();
 const shard = buildShards();
+const onlySet = shard.onlySet || emptyOnlySet();
+buildCategoryLists(roots, null, onlySet);
+buildCollectionLists(onlySet);
 buildSearchIndex(products);
 buildMeta(products, roots);
 console.log(`\n完成，用时 ${((Date.now() - t0) / 1000).toFixed(1)}s`);
