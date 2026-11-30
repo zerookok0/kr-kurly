@@ -114,6 +114,8 @@
   function paintQty() {
     var t = K.qs('[data-pd-total-price]');
     if (t) t.textContent = money(currentPrice() * state.qty);
+    var mp = K.qs('[data-pd-mobile-price]');
+    if (mp) mp.textContent = money(currentPrice() * state.qty);
     var input = K.qs('[data-qty-input]');
     if (input) input.value = String(state.qty);
   }
@@ -254,8 +256,22 @@
       '</nav>' +
       '<div class="k-pd">' +
       '<div class="k-pd-gallery">' +
-      '<div class="k-pd-mainimg"><img data-main-img src="' + esc(imgs[0]) + '" alt="' + esc(p.name) + '">' +
-      '<button type="button" class="k-pd-zoom" aria-label="확대">' + ICON.zoom + '</button></div>' +
+      '<div class="k-pd-slider" data-pd-slider>' +
+      imgs
+        .slice(0, 8)
+        .map(function (src, i) {
+          return '<div class="k-pd-slide"><img src="' + esc(src) + '" alt="' + esc(p.name) + ' 상품 이미지 ' + (i + 1) + '" data-main-img="' + i + '"></div>';
+        })
+        .join('') +
+      '</div>' +
+      '<div class="k-pd-dots" data-pd-dots>' +
+      imgs
+        .slice(0, 8)
+        .map(function (_, i) {
+          return '<button type="button" class="' + (i === 0 ? 'is-active' : '') + '" data-pd-dot="' + i + '" aria-label="이미지 ' + (i + 1) + '"></button>';
+        })
+        .join('') +
+      '</div>' +
       (imgs.length > 1
         ? '<div class="k-pd-thumbs">' +
           imgs
@@ -344,6 +360,8 @@
       '<div data-related style="padding:20px 0 70px"></div>' +
       '</div>' +
       '<div class="k-mobile-bar">' +
+      '<button type="button" class="k-mobile-wish" data-wish aria-label="찜하기">' + ICON.heart + '</button>' +
+      '<span class="k-mobile-price"><b data-pd-mobile-price>' + money(sale) + '</b><span data-pd-mobile-rate>' + (r ? r + '%' : '') + '</span></span>' +
       '<button type="button" class="k-btn k-btn--outline" data-add-cart>장바구니</button>' +
       '<button type="button" class="k-btn k-btn--purple" data-buy-now>바로구매</button>' +
       '</div>';
@@ -405,13 +423,35 @@
   }
 
   function bind(p, imgs) {
+    var slider = K.qs('[data-pd-slider]');
+    var slides = slider ? K.qsa('.k-pd-slide', slider) : [];
+    function goTo(i, smooth) {
+      if (!slider || !slides[i]) return;
+      slider.scrollTo({ left: slides[i].offsetLeft - slider.offsetLeft, behavior: smooth ? 'smooth' : 'auto' });
+      K.qsa('[data-thumb]').forEach(function (x) {
+        x.classList.toggle('is-active', Number(x.getAttribute('data-thumb')) === i);
+      });
+      K.qsa('[data-pd-dot]').forEach(function (x) {
+        x.classList.toggle('is-active', Number(x.getAttribute('data-pd-dot')) === i);
+      });
+    }
+    if (slider) {
+      slider.addEventListener('scroll', function () {
+        var w = slider.clientWidth || 1;
+        var i = Math.round(slider.scrollLeft / w);
+        K.qsa('[data-pd-dot]').forEach(function (x) {
+          x.classList.toggle('is-active', Number(x.getAttribute('data-pd-dot')) === i);
+        });
+      });
+    }
     K.qsa('[data-thumb]').forEach(function (b) {
       b.addEventListener('click', function () {
-        var i = Number(b.getAttribute('data-thumb'));
-        K.qs('[data-main-img]').src = imgs[i];
-        K.qsa('[data-thumb]').forEach(function (x) {
-          x.classList.toggle('is-active', x === b);
-        });
+        goTo(Number(b.getAttribute('data-thumb')), true);
+      });
+    });
+    K.qsa('[data-pd-dot]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        goTo(Number(b.getAttribute('data-pd-dot')), true);
       });
     });
     K.qsa('[data-qty]').forEach(function (b) {

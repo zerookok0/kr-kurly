@@ -357,9 +357,16 @@
       '</div></div>' +
       '</div></div>' +
       '<header class="k-header"><div class="k-container k-header-inner">' +
+      '<button type="button" class="k-hamburger" data-drawer-open aria-label="카테고리 열기">' +
+      ICON.menu +
+      '</button>' +
       '<a class="k-logo" href="/" aria-label="컬리 홈">' +
       '<img src="/assets/logo.svg" alt="컬리" width="82" height="42">' +
       '</a>' +
+      '<div class="k-tabs k-tabs--inline">' +
+      '<a href="/" class="is-active">마켓컬리</a>' +
+      '<a href="/panels/beauty">뷰티컬리</a>' +
+      '</div>' +
       '<div class="k-search">' +
       '<form action="/search" method="get" role="search" data-search-form>' +
       '<input type="search" name="keyword" placeholder="검색어를 입력해주세요" autocomplete="off" aria-label="상품 검색" data-search-input>' +
@@ -370,10 +377,13 @@
       '<ul class="k-suggest" data-suggest></ul>' +
       '</div>' +
       '<div class="k-header-icons">' +
-      '<a class="k-hicon" href="/mypage">' +
+      '<button type="button" class="k-hicon k-hicon--search" data-search-open aria-label="검색">' +
+      ICON.search +
+      '<span>검색</span></button>' +
+      '<a class="k-hicon k-hide-m" href="/mypage">' +
       ICON.pin +
       '<span>배송지</span></a>' +
-      '<a class="k-hicon" data-auth-link href="' +
+      '<a class="k-hicon k-hide-m" data-auth-link href="' +
       (u ? '/mypage' : '/login') +
       '">' +
       ICON.user +
@@ -383,13 +393,13 @@
       '<a class="k-hicon" href="/cart">' +
       ICON.cart +
       '<span class="k-cart-count" data-cart-count>0</span>' +
-      '<span>장바구니</span></a>' +
-      '<a class="k-hicon" href="/faq">' +
+      '<span class="k-hide-m">장바구니</span></a>' +
+      '<a class="k-hicon k-hide-m" href="/faq">' +
       ICON.info +
       '<span>고객센터</span></a>' +
       '</div>' +
       '</div></header>' +
-      '<div class="k-tabs"><div class="k-container">' +
+      '<div class="k-tabs k-tabs--row"><div class="k-container">' +
       '<a href="/" class="is-active">마켓컬리</a>' +
       '<a href="/panels/beauty">뷰티컬리</a>' +
       '</div></div>' +
@@ -408,7 +418,17 @@
           '</a>'
         );
       }).join('') +
-      '</div></nav>'
+      '</div></nav>' +
+      '<div class="k-searchoverlay" data-search-overlay aria-hidden="true">' +
+      '<div class="k-searchoverlay__head">' +
+      '<form action="/search" method="get" role="search">' +
+      '<input type="search" name="keyword" placeholder="검색어를 입력해주세요" autocomplete="off" aria-label="상품 검색" data-search-input-m> ' +
+      '<button type="submit" aria-label="검색">' + ICON.search + '</button>' +
+      '</form>' +
+      '<button type="button" class="k-searchoverlay__close" data-search-close aria-label="닫기">닫기</button>' +
+      '</div>' +
+      '<ul class="k-suggest k-suggest--overlay" data-suggest-m></ul>' +
+      '</div>'
     );
   }
 
@@ -499,8 +519,59 @@
 
     bindTopBanner();
     bindSuggest();
+    bindMobileSearch();
     paintCartCount();
     paintUser();
+  }
+
+  /* 移动端搜索浮层 */
+  function bindMobileSearch() {
+    var overlay = qs('[data-search-overlay]');
+    if (!overlay) return;
+    var input = qs('[data-search-input-m]', overlay);
+    var box = qs('[data-suggest-m]', overlay);
+    function open() {
+      overlay.classList.add('is-open');
+      overlay.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('k-lock');
+      setTimeout(function () {
+        if (input) input.focus();
+      }, 60);
+    }
+    function close() {
+      overlay.classList.remove('is-open');
+      overlay.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('k-lock');
+    }
+    qsa('[data-search-open]').forEach(function (b) {
+      b.addEventListener('click', open);
+    });
+    qsa('[data-search-close]').forEach(function (b) {
+      b.addEventListener('click', close);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') close();
+    });
+    if (!input || !box) return;
+    var run = debounce(function () {
+      var v = input.value.trim();
+      if (!v) {
+        box.innerHTML = '';
+        return;
+      }
+      api
+        .suggest(v)
+        .then(function (j) {
+          var items = (j && j.suggestions) || [];
+          box.innerHTML = items
+            .map(function (s) {
+              return '<li><a href="/search?keyword=' + encodeURIComponent(s) + '">' + esc(s) + '</a></li>';
+            })
+            .join('');
+        })
+        .catch(function () {});
+    }, 180);
+    input.addEventListener('input', run);
   }
 
   function bindTopBanner() {

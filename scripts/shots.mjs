@@ -42,6 +42,9 @@ const SHOTS = [
   { name: 'join', url: '/join', w: 1440, h: 1000, ready: '.k-join-steps' },
   { name: 'terms', url: '/terms', w: 1440, h: 1200, ready: '.k-doc h1' },
   { name: 'mobile-home', url: '/', w: 390, h: 844, ready: '.k-card' },
+  { name: 'mobile-category', url: '/categories/907', w: 390, h: 844, ready: '.k-card' },
+  { name: 'mobile-search', url: '/search?keyword=' + encodeURIComponent('\uB530\uAE30'), w: 390, h: 844, ready: '.k-card' },
+  { name: 'mobile-cart', url: '/cart', w: 390, h: 844, ready: '.k-cart-row', seed: true },
   { name: 'mobile-product', url: '/goods/1000480296', w: 390, h: 844, ready: '.k-pd-title' },
   { name: 'mobile-checkout', url: '/checkout', w: 390, h: 844, ready: '#bp-form', seed: true },
 ];

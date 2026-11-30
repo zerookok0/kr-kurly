@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    KURLY clone — 列表页（카테고리 / 컬렉션 / 검색결과）
    ========================================================================== */
 (function (global) {
@@ -87,6 +87,7 @@
         ? slice.map(function (it) { return K.cardHTML(it); }).join('')
         : '<div class="k-empty" style="grid-column:1/-1"><b>조건에 맞는 상품이 없습니다.</b>필터를 초기화해보세요.</div>';
     }
+    syncMobileCount(total);
     var countEl = K.qs('[data-list-count]');
     if (countEl) countEl.innerHTML = '<b>' + K.fmt(total) + '</b>개 상품';
 
@@ -209,6 +210,96 @@
     });
   }
 
+  function bindMobileToolbar(payload) {
+    var layout = K.qs('.k-list-layout');
+    if (!layout) return;
+    var filter = K.qs('.k-filter');
+    var toolbar = document.createElement('div');
+    toolbar.className = 'k-mtoolbar';
+    toolbar.innerHTML =
+      '<button type="button" class="k-mtoolbar__btn" data-filter-open>' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4" stroke-linecap="round"/></svg>' +
+      '필터</button>' +
+      '<span class="k-mtoolbar__count" data-m-count></span>' +
+      '<button type="button" class="k-mtoolbar__btn" data-sort-open>' +
+      '<span data-sort-label-m>추천순</span>' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9l7 7 7-7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+    layout.parentNode.insertBefore(toolbar, layout);
+
+    var mask = document.createElement('div');
+    mask.className = 'k-sheet-mask';
+    mask.setAttribute('data-filter-mask', '');
+    document.body.appendChild(mask);
+
+    var close = K.qs('[data-filter-close]');
+    if (filter) {
+      var head = document.createElement('div');
+      head.className = 'k-sheet-head';
+      head.innerHTML = '<b>필터</b><button type="button" data-filter-close aria-label="닫기">닫기</button>';
+      filter.insertBefore(head, filter.firstChild);
+    }
+    function openSheet() {
+      if (filter) filter.classList.add('is-open');
+      mask.classList.add('is-open');
+      document.body.classList.add('k-lock');
+    }
+    function closeSheet() {
+      if (filter) filter.classList.remove('is-open');
+      mask.classList.remove('is-open');
+      document.body.classList.remove('k-lock');
+    }
+    K.qsa('[data-filter-open]').forEach(function (b) {
+      b.addEventListener('click', openSheet);
+    });
+    mask.addEventListener('click', closeSheet);
+    document.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('[data-filter-close]')) closeSheet();
+    });
+
+    /* 排序：移动端直接复用下拉，点了就关面板 */
+    var sortBtn = K.qs('[data-sort-open]');
+    var sortList = K.qs('[data-sort-list]');
+    if (sortBtn && sortList) {
+      sortBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var sheet = sortList.classList.contains('is-open');
+        K.qsa('[data-sort-list]').forEach(function (l) {
+          l.classList.toggle('is-open', !sheet);
+        });
+        sortList.classList.add('is-mobile');
+      });
+      document.addEventListener('click', function (e) {
+        if (!e.target.closest || !e.target.closest('[data-sort]')) return;
+        sortList.classList.remove('is-mobile');
+      });
+    }
+
+    /* 子类目 chips（移动端） */
+    var children = (payload && payload.children) || [];
+    if (children.length) {
+      var chips = document.createElement('div');
+      chips.className = 'k-chips';
+      chips.innerHTML =
+        '<button type="button" class="k-chip is-active" data-chip="">전체보기</button>' +
+        children
+          .map(function (c) {
+            return '<a class="k-chip" href="/categories/' + K.esc(c.code) + '">' + K.esc(c.name) + '</a>';
+          })
+          .join('');
+      toolbar.parentNode.insertBefore(chips, toolbar);
+    }
+  }
+
+  function syncMobileCount(total) {
+    var el = K.qs('[data-m-count]');
+    if (el) el.textContent = '총 ' + K.fmt(total) + '건';
+    var lbl = K.qs('[data-sort-label-m]');
+    if (lbl) {
+      var s = SORTS.filter(function (x) { return x.v === state.sort; })[0];
+      lbl.textContent = s ? s.label : '추천순';
+    }
+  }
+
   function boot() {
     var host = K.qs('[data-list]');
     if (!host) return;
@@ -239,6 +330,7 @@
         .search(kw, 1, 4)
         .then(function (res) {
           state.payload = { title: kw + ' 검색결과', items: res.items || [], children: [] };
+          bindMobileToolbar(state.payload);
           state.items = res.items || [];
           buildFilters(state.payload);
           apply();
@@ -256,6 +348,7 @@
       .then(function (payload) {
         state.payload = payload;
         state.items = payload.items || [];
+        bindMobileToolbar(payload);
         var titleEl = K.qs('[data-list-title]');
         var descEl = K.qs('[data-list-desc]');
         var crumbEl = K.qs('[data-list-crumb]');
