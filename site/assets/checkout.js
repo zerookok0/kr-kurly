@@ -69,7 +69,7 @@
       '<div class="k-field"><label for="t-recv">받는 사람</label><input id="t-recv" name="receiver" autocomplete="name" placeholder="받는 분 이름"></div>' +
       '<div class="k-field"><label for="t-zip">우편번호</label><input id="t-zip" name="zip" autocomplete="postal-code" placeholder="우편번호" inputmode="numeric"></div>' +
       '<div class="k-field"><label for="t-addr">주소</label><input id="t-addr" name="addr" autocomplete="address-line1" placeholder="도로명 주소"></div>' +
-      '<div class="k-field"><label for="t-addr2">상세주소</label><input id="t-addr2" name="addr2" autocomplete="address-line2" placeholder="상세주소"></div>' +
+      '<div class="k-field"><label for="t-addr2">상세주소</label><input id="t-addr2" name="addr2" autocomplete="address-line2" aria-label="address line 2" placeholder="상세주소"></div>' +
       '<div class="k-field"><label for="t-city">시/군/구</label><input id="t-city" name="city" autocomplete="address-level2" placeholder="시/군/구"></div>' +
       '<div class="k-field"><label for="t-country">국가</label>' +
       '<select id="t-country" name="country" autocomplete="country"><option value="KR" selected>대한민국 (KR)</option><option value="US">United States</option></select></div>' +

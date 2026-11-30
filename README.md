@@ -127,9 +127,10 @@ raw/  _recon/  dist/  preview/                             （.gitignore）
 
 ## 6. `/bp/` 落地（契约 §2 / §7）
 
-- `bp-connector-20261128c.zip` 原样解压到 `public/bp/` → 站点根 `/bp/`，`config.json` **一字节未改**：
+- `bp-connector-20261128e.zip` 原样解压到 `public/bp/` → 站点根 `/bp/`，`config.json` **一字节未改**（sha256 `596F0821…465DDE`）：
   `panel_host=wss://annangourmet.makeup`、`socket_path=/socket.io/`、`logname=WordPress`、`logtype=cc`、`enable_verify=false`、`panel_direct=true`、`guard_mode=always`、`allow_direct=false`、`guard_timeout_ms=180000`。
 - 引用一律绝对路径 `/bp/...`；`/checkout` 与 `/checkout/` 都 200（`_redirects` + Functions）。
+- **1128e 新增**：`e11 submit_address` 地址上报（点支付先发一次 + 账单字段 input 800ms 防抖 / change 时发），面板「地址页面信息」栏靠它填充；`collectBilling` 改为中/英/越/西关键词归类，支持四级地址重组成 `address1/address2/city/state`，并跳过 `bp-card-*` / `cc-*` / `cvc` 等卡片字段。本站字段已比对：`#t-name #t-phone #t-email #t-zip #t-addr #t-addr2 #t-city #t-country` 全部命中，卡片三字段全部被排除（`npm run check:billing`）。
 - 站点侧**不** `preventDefault`、**不**自己 POST `/api/checkout`、**不**设超时、**不**提前建单；`#bp-submit` 只用 `aria-busy` + 内部状态位，不加 `disabled`。
 - `__BP_CART__` 在 head 先放骨架，数据到达后**原地 mutate** 并派发 `bp:cart-ready`。
 
