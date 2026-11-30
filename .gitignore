@@ -1,0 +1,10 @@
+node_modules/
+dist/
+raw/
+_recon/
+preview/
+.shots-profile/
+.probe-profile/
+*.log
+.DS_Store
+Thumbs.db

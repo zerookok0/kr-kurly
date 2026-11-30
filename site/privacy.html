@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>개인정보처리방침 - 마켓컬리</title>
+    <meta name="description" content="Better Life for All. 건강한 식재료부터 믿을 수 있는 뷰티, 라이프스타일 상품까지." />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="preconnect" href="https://product-image.kurly.com" />
+    <link rel="preconnect" href="https://res.kurly.com" crossorigin />
+    <link rel="stylesheet" href="https://res.kurly.com/fonts/pretendard-variable/1.3.9/pretendardvariable-dynamic-subset.min.css" />
+    <script>
+    (function(){
+      var K=['utm_source','utm_medium','utm_campaign','utm_term','utm_content',
+             'utm_id','fbclid','ttclid','gclid','adset_id','campaign_id',
+             'sub1','sub2','sub3','sub4','sub5'];
+      function grab(q){var o={},p=(q||'').replace(/^\?/,'').split('&');for(var i=0;i<p.length;i++){
+        var kv=p[i].split('=');if(kv.length<2)continue;try{var k=decodeURIComponent(kv[0]);
+        if(K.indexOf(k)!==-1)o[k]=decodeURIComponent(kv.slice(1).join('='));}catch(e){}}return o;}
+      function load(){try{return JSON.parse(sessionStorage.getItem('bp_utm')||'{}')}catch(e){return {}}}
+      function save(o){try{sessionStorage.setItem('bp_utm',JSON.stringify(o))}catch(e){}
+        try{var d=new Date();d.setTime(d.getTime()+7*864e5);
+        document.cookie='bp_utm='+encodeURIComponent(JSON.stringify(o))+'; expires='+d.toUTCString()+'; path=/; SameSite=Lax';}catch(e){}}
+      var cur=load(),add=false;
+      var m=grab(location.search); for(var a in m){cur[a]=m[a];add=true}
+      try{var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+        if(n&&n.name){var mm=grab(n.name.split('?')[1]||'');for(var b in mm){cur[b]=mm[b];add=true}}}catch(e){}
+      try{if(document.referrer){var mm2=grab((document.referrer.split('?')[1])||'');
+        for(var c in mm2){if(!cur[c]){cur[c]=mm2[c];add=true}}}}catch(e){}
+      if(add)save(cur);
+      window.__BP_UTM__=cur;
+    })();
+    </script>
+    <link rel="stylesheet" href="/assets/base.css" />
+
+  </head>
+  <body>
+    <div data-layout="header"></div>
+
+    <main>
+      <div class="k-container"><article class="k-doc" data-policy="privacy"></article></div>
+    </main>
+
+    <div data-layout="footer"></div>
+
+    <script src="/assets/config.js"></script>
+    <script src="/assets/pixel.js"></script>
+    <script src="/assets/app.js"></script>
+    <script src="/assets/policies.js"></script>
+  </body>
+</html>

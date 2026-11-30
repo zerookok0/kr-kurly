@@ -1,0 +1,23 @@
+{
+  "name": "kurly-kr-clone",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "1:1 storefront clone of kurly.com — static site + Cloudflare Pages Functions + /bp checkout connector",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "fetch:menu": "node scripts/fetch-menu.mjs",
+    "fetch:lists": "node scripts/fetch-lists.mjs",
+    "fetch:products": "node scripts/fetch-products.mjs",
+    "fetch:terms": "node scripts/fetch-terms.mjs",
+    "parse": "node scripts/parse-catalog.mjs",
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/serve.mjs",
+    "clean": "node -e \"import('node:fs').then(fs=>fs.rmSync('dist',{recursive:true,force:true}))\"",
+    "verify": "node scripts/verify-contract.mjs",
+    "e2e": "node scripts/e2e.mjs",
+    "shots": "node scripts/shots.mjs"
+  }
+}

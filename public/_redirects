@@ -1,0 +1,19 @@
+# 契约 §2：/checkout 必须 200（接受尾斜杠，不 301 重定向）
+/checkout            /checkout.html     200
+/checkout/           /checkout.html     200
+
+# 原站形态的别名
+/main                /                200
+/home                /                200
+/main/               /                200
+
+# 模板页（Functions 之外兜底，避免 404）
+/goods/*             /product.html     200
+/categories/*        /category.html    200
+/collections/*       /collection.html  200
+/panels/fashion      /fashion.html     200
+/panels/living       /living.html      200
+/panels/beauty       /beauty.html      200
+/user-guide/delivery /delivery-guide.html 200
+/market-benefit      /collection.html  200
+/order/*             /order.html       200

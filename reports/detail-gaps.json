@@ -1,0 +1,12 @@
+[
+ {
+  "item": 1001559171,
+  "error": "json parse: Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON",
+  "at": "2026-11-30T12:29:32.378Z"
+ },
+ {
+  "item": 1002345292,
+  "error": "json parse: Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON",
+  "at": "2026-11-30T12:31:15.699Z"
+ }
+]
