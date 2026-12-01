@@ -30,34 +30,80 @@ function parseBlocks(pd) {
 
 function trimBlocks(blocks) {
   const out = [];
+  /* CHECK_POINT 的 titleType → 原站展示文案 */
+  const CP_TITLES = {
+    PRODUCTION_DISTRIBUTION_PROCESS: '생산 유통 과정',
+    USAGE: '활용법',
+    BRAND_WINNING: '브랜드 생산자',
+    STORAGE: '보관 방법',
+    PACKAGING: '포장',
+    ORIGIN: '원산지',
+  };
   for (const b of blocks || []) {
-    if (b.isExposure === false) continue;
+    /* 原站会渲染 PICK/CHECK_POINT/TIP（即便 block.isExposure=false），只丢 REVIEW 模板 */
+    if (b.type === 'REVIEW') continue;
     const mods = [];
     for (const m of b.modules || []) {
-      if (m.isExposure === false) continue;
+      if (m.isExposure === false && m.type !== 'IMAGE_TITLE3_TEXT' && m.type !== 'TITLE3_TEXT') continue;
       const t = m.type;
       if (t === 'IMAGE') {
         const src = m.data?.pc?.src || m.data?.mobile?.src || '';
         if (!src) continue;
         mods.push({ t: 'img', src, alt: m.data?.pc?.alt || '' });
-      } else if (t === 'TEXT' || t === 'TITLE_1' || t === 'TITLE_2' || t === 'TITLE_3' || t === 'TITLE_4' || t === 'TITLE3_TEXT') {
+      } else if (t === 'TEXT' || t === 'TITLE_1' || t === 'TITLE_2' || t === 'TITLE_3' || t === 'TITLE_4') {
         const html = cleanHtml(typeof m.data === 'string' ? m.data : '');
         if (!html) continue;
         mods.push({ t: 'html', html, style: t, align: m.format?.align || 'left', color: m.format?.color || null });
       } else if (t === 'CHECK_POINT_LIST') {
-        const items = (m.data || []).map((x) => cleanHtml(typeof x === 'string' ? x : x?.data || '')).filter(Boolean);
+        const items = (m.items || []).map((it) => ({
+          title: it.customTitleText ? cleanHtml(it.customTitleText) : CP_TITLES[it.titleType] || 'Check Point',
+          html: cleanHtml(it.main?.data || ''),
+        })).filter((x) => x.html);
         if (items.length) mods.push({ t: 'check', items });
       } else if (t === 'IMAGE_TITLE3_TEXT') {
-        const html = cleanHtml(m.data?.text || m.data?.description || '');
-        const img = m.data?.image?.pc?.src || m.data?.image?.src || '';
-        if (html || img) mods.push({ t: 'imgtext', img, html, title: cleanHtml(m.data?.title || '') });
+        const d = m.data || {};
+        mods.push({
+          t: 'pick',
+          img: d.image?.data?.pc?.src || d.image?.data?.mobile?.src || '',
+          title: cleanHtml(d.title?.data || ''),
+          html: cleanHtml(d.text?.data || ''),
+          variant: m.variant || 'COLUMN',
+        });
+      } else if (t === 'TITLE3_TEXT') {
+        const d = m.data || {};
+        mods.push({ t: 'tip', title: cleanHtml(d.title?.data || ''), html: cleanHtml(d.text?.data || '') });
       } else if (t === 'REVIEW_LIST') {
-        mods.push({ t: 'reviewList', items: (m.data || []).map((r) => ({ title: cleanHtml(r.title?.data || ''), html: cleanHtml(r.data?.data || '') })) });
+        /* 占位模板，跳过 */
       }
     }
     if (mods.length) out.push({ type: b.type, modules: mods });
   }
-  return out;
+  /* 占位模板过滤 + 同标题块去重（原站同一 section 可能下发多份草稿） */
+  const cleaned = out.filter((b) => {
+    const content = b.modules.filter((m) => m.t !== 'html' || m.style !== 'TITLE_2');
+    if (!content.length) return false;
+    return !b.modules.some((m) => /텍스트를 입력하세요|타이틀[34]/.test(m.html || m.title || ''));
+  });
+  const byKey = new Map();
+  const result = [];
+  for (const b of cleaned) {
+    if (b.type !== 'PICK' && b.type !== 'CHECK_POINT' && b.type !== 'TIP') {
+      result.push(b);
+      continue;
+    }
+    const key = b.type;
+    const weight = b.modules.length + b.modules.filter((m) => m.img).length * 3;
+    const prev = byKey.get(key);
+    if (!prev) {
+      byKey.set(key, { b, weight });
+      result.push(b);
+    } else if (weight > prev.weight) {
+      const idx = result.indexOf(prev.b);
+      if (idx >= 0) result[idx] = b;
+      byKey.set(key, { b, weight });
+    }
+  }
+  return result;
 }
 
 function trimNotices(list) {

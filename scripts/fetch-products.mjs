@@ -1,4 +1,4 @@
-/**
+﻿/**
  * 抓取商品详情（含前 10 条真实评价）：每次 1 个 SSR 请求。
  * 产物：raw/detail/<no % 256>/<no>.json（已裁剪）
  * 支持断点续跑；--limit N 抽样；--sample 只跑 60 个并打印体积统计。
@@ -13,6 +13,7 @@ const args = process.argv.slice(2);
 const limitArg = args.indexOf('--limit');
 const LIMIT = limitArg >= 0 ? Number(args[limitArg + 1]) : 0;
 const SAMPLE = args.includes('--sample');
+const FORCE = args.includes('--force');
 
 function detailPath(no) {
   return path.join(RAW, 'detail', String(no % 256), `${no}.json`);
@@ -59,7 +60,7 @@ async function main() {
   if (SAMPLE) nos = nos.slice(0, 60);
   if (LIMIT) nos = nos.slice(0, LIMIT);
 
-  const todo = nos.filter((no) => !fs.existsSync(detailPath(no)));
+  const todo = FORCE ? nos : nos.filter((no) => !fs.existsSync(detailPath(no)));
   console.log(`商品 ${nos.length}，待抓 ${todo.length}（并发 ${CONCURRENCY}）`);
 
   let bytes = 0;

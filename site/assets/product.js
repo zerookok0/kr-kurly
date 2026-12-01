@@ -163,50 +163,118 @@
     if (input) input.value = String(state.qty);
   }
 
+  /* 상세 블록：INTRO / CHECK_POINT / PICK / TIP（1:1 对应原站组件） */
+  function blockHead(mods, fallback) {
+    var h = mods.filter(function (m) { return m.t === 'html' && m.style === 'TITLE_2'; })[0];
+    var html = h ? h.html : fallback ? '<p>' + esc(fallback) + '</p>' : '';
+    return html ? '<h3 class="k-detail-h3">' + html + '</h3>' : '';
+  }
+
+  function checkBlock(mods) {
+    var items = [];
+    mods.forEach(function (m) {
+      if (m.t === 'check') items = items.concat(m.items);
+    });
+    if (!items.length) return '';
+    return (
+      '<section class="k-dsec k-dsec--cp">' +
+      blockHead(mods, 'Check Point') +
+      '<div class="k-cp">' +
+      items
+        .map(function (it) {
+          return (
+            '<div class="k-cp__item">' +
+            '<p class="k-cp__title"><i class="k-cp__dot"></i>' + esc(it.title) + '</p>' +
+            '<div class="k-detail-html k-detail-html--sm">' + it.html + '</div>' +
+            '</div>'
+          );
+        })
+        .join('') +
+      '</div></section>'
+    );
+  }
+
+  function pickBlock(mods) {
+    var picks = mods.filter(function (m) { return m.t === 'pick'; });
+    if (!picks.length) return '';
+    return (
+      '<section class="k-dsec">' +
+      blockHead(mods, "Kurly's Pick") +
+      '<div class="k-pick">' +
+      picks
+        .map(function (m) {
+          return (
+            '<div class="k-pick__row">' +
+            (m.img ? '<div class="k-pick__img"><img src="' + esc(m.img) + '" alt="" loading="lazy"></div>' : '') +
+            '<div class="k-pick__body">' +
+            (m.title ? '<p class="k-pick__title">' + m.title + '</p>' : '') +
+            (m.html ? '<div class="k-detail-html k-detail-html--sm">' + m.html + '</div>' : '') +
+            '</div></div>'
+          );
+        })
+        .join('') +
+      '</div></section>'
+    );
+  }
+
+  function tipBlock(mods) {
+    var tips = mods.filter(function (m) { return m.t === 'tip'; });
+    if (!tips.length) return '';
+    return (
+      '<section class="k-dsec">' +
+      blockHead(mods, "Kurly's Tip") +
+      '<div class="k-tip">' +
+      tips
+        .map(function (m) {
+          return (
+            '<div class="k-tip__item">' +
+            (m.title ? '<h4 class="k-tip__title">' + m.title + '</h4>' : '') +
+            (m.html ? '<div class="k-detail-html k-detail-html--sm">' + m.html + '</div>' : '') +
+            '</div>'
+          );
+        })
+        .join('') +
+      '</div></section>'
+    );
+  }
+
+  function genericBlock(mods) {
+    return (
+      '<section class="k-dsec k-dsec--plain">' +
+      mods
+        .map(function (m) {
+          if (m.t === 'img') return '<img class="k-detail-img" src="' + esc(m.src) + '" alt="' + esc(m.alt || '') + '" loading="lazy">';
+          if (m.t === 'html') {
+            var align = 'text-align:' + (m.align === 'center' ? 'center' : m.align === 'right' ? 'right' : 'left') + ';';
+            return '<div class="k-detail-html" style="' + align + '">' + m.html + '</div>';
+          }
+          if (m.t === 'check') {
+            return (
+              '<div class="k-cp">' +
+              m.items
+                .map(function (it) {
+                  return '<div class="k-cp__item"><p class="k-cp__title"><i class="k-cp__dot"></i>' + esc(it.title) + '</p><div class="k-detail-html k-detail-html--sm">' + it.html + '</div></div>';
+                })
+                .join('') +
+              '</div>'
+            );
+          }
+          return '';
+        })
+        .join('') +
+      '</section>'
+    );
+  }
+
   function renderBlocks(blocks) {
     return (blocks || [])
       .map(function (b) {
-        return (b.modules || [])
-          .map(function (m) {
-            if (m.t === 'img') {
-              return '<img class="k-detail-img" src="' + esc(m.src) + '" alt="' + esc(m.alt || '') + '" loading="lazy">';
-            }
-            if (m.t === 'html') {
-              var style = 'text-align:' + (m.align === 'center' ? 'center' : m.align === 'right' ? 'right' : 'left') + ';';
-              return '<div class="k-detail-html" style="' + style + '">' + m.html + '</div>';
-            }
-            if (m.t === 'check') {
-              return (
-                '<ul class="k-detail-html" style="padding-left:18px">' +
-                m.items
-                  .map(function (x) {
-                    return '<li style="list-style:disc">' + x + '</li>';
-                  })
-                  .join('') +
-                '</ul>'
-              );
-            }
-            if (m.t === 'imgtext') {
-              return (
-                (m.img ? '<img class="k-detail-img" src="' + esc(m.img) + '" alt="" loading="lazy">' : '') +
-                (m.title ? '<p class="k-detail-title">' + m.title + '</p>' : '') +
-                (m.html ? '<div class="k-detail-html">' + m.html + '</div>' : '')
-              );
-            }
-            if (m.t === 'reviewList') {
-              return (
-                '<div class="k-detail-html">' +
-                (m.items || [])
-                  .map(function (r) {
-                    return '<p><b>' + (r.title || '') + '</b></p>' + (r.html || '');
-                  })
-                  .join('') +
-                '</div>'
-              );
-            }
-            return '';
-          })
-          .join('');
+        var mods = b.modules || [];
+        if (b.type === 'CHECK_POINT') return checkBlock(mods);
+        if (b.type === 'PICK') return pickBlock(mods);
+        if (b.type === 'TIP') return tipBlock(mods);
+        if (b.type === 'COMMENT') return '';
+        return genericBlock(mods);
       })
       .join('');
   }

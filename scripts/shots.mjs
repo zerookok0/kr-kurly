@@ -31,6 +31,8 @@ const SHOTS = [
   { name: 'category', url: '/categories/907', w: 1440, h: 1200, ready: '.k-card' },
   { name: 'product', url: '/goods/1000480296', w: 1440, h: 1200, ready: '.k-pd-title' },
   { name: 'product-review', url: '/goods/1000480296', w: 1440, h: 1000, ready: '.k-pd-title', click: '[data-tab="review"]' },
+  { name: 'product-detail', url: '/goods/1000480296', w: 1440, h: 1400, ready: '.k-dsec', scrollTo: '.k-pd-tabs' },
+  { name: 'mobile-product-detail', url: '/goods/1000480296', w: 390, h: 900, ready: '.k-dsec', scrollTo: '.k-pd-tabs' },
   { name: 'search', url: '/search?keyword=' + encodeURIComponent('\uB530\uAE30'), w: 1440, h: 1200, ready: '.k-card' },
   { name: 'cart-empty', url: '/cart', w: 1440, h: 800, ready: '.k-cart-title' },
   { name: 'collection', url: '/collections/sale231107', w: 1440, h: 1200, ready: '.k-card' },
@@ -143,6 +145,10 @@ for (const s of SHOTS) {
   await sleep(700);
   await ev('window.scrollTo(0, 0)');
   await sleep(400);
+  if (s.scrollTo) {
+    await ev(`(() => { const el = document.querySelector('${s.scrollTo}'); if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 8); return 1; })()`);
+    await sleep(1200);
+  }
 
   let clip;
   if (s.full) {

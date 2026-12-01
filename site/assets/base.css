@@ -4069,3 +4069,213 @@ p {
     grid-template-columns: 76px minmax(0, 1fr);
   }
 }
+
+/* ==========================================================================
+   상품 상세 콘텐츠 블록（Check Point / Kurly's Pick / Kurly's Tip / 상품 이미지）
+   ========================================================================== */
+.k-dsec {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 34px 0;
+  border-top: 1px solid #f0f0f0;
+}
+
+.k-dsec:first-child {
+  border-top: 0;
+  padding-top: 10px;
+}
+
+.k-dsec--plain {
+  border-top: 0;
+  padding: 0 0 6px;
+}
+
+.k-detail-h3 {
+  margin: 0 0 18px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #333;
+  line-height: 26px;
+  letter-spacing: -0.4px;
+}
+
+.k-detail-h3 p {
+  margin: 0;
+}
+
+/* Check Point：两列 + ● 标题 + 圆点列表 */
+.k-cp {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 40px;
+}
+
+.k-cp__item {
+  min-width: 0;
+}
+
+.k-cp__title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #333;
+  line-height: 20px;
+}
+
+.k-cp__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #333;
+  flex: none;
+}
+
+/* Kurly's Pick：编号 + 缩略图 + 说明 */
+.k-pick {
+  display: grid;
+  gap: 22px;
+}
+
+.k-pick__row {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.k-pick__img {
+  width: 96px;
+  height: 116px;
+  flex: none;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #f7f7f7;
+}
+
+.k-pick__img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.k-pick__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.k-pick__title {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #333;
+  line-height: 20px;
+}
+
+.k-pick__title p {
+  margin: 0;
+}
+
+/* Kurly's Tip */
+.k-tip {
+  display: grid;
+  gap: 20px;
+}
+
+.k-tip__title {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #333;
+  line-height: 20px;
+}
+
+.k-tip__title p {
+  margin: 0;
+}
+
+/* 富文本内部排版（原站 12px 灰字 + 圆点列表） */
+.k-detail-html--sm,
+.k-detail-html--sm p,
+.k-detail-html--sm li {
+  font-size: 12px;
+  line-height: 20px;
+  color: #666;
+}
+
+.k-detail-html ol,
+.k-detail-html ul {
+  margin: 0;
+  padding-left: 14px;
+}
+
+.k-detail-html li {
+  list-style: disc;
+  margin: 0 0 2px;
+}
+
+.k-detail-html b,
+.k-detail-html strong {
+  font-weight: 700;
+  color: #333;
+}
+
+@media (max-width: 719px) {
+  .k-dsec {
+    padding: 24px 0;
+  }
+  .k-detail-h3 {
+    font-size: 16px;
+    margin-bottom: 14px;
+  }
+  .k-cp {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .k-pick__img {
+    width: 78px;
+    height: 94px;
+  }
+  .k-pick__row {
+    gap: 14px;
+  }
+  .k-pick {
+    gap: 18px;
+  }
+}
+
+/* 상세 문단 간격 타이트하게（원문과 동일한 리듬） */
+.k-dsec--plain .k-detail-html {
+  padding: 6px 0;
+  font-size: 13px;
+  line-height: 22px;
+  color: #555;
+}
+
+.k-dsec--plain .k-detail-img + .k-detail-html {
+  padding-top: 14px;
+}
+
+@media (max-width: 719px) {
+  .k-dsec--plain .k-detail-html {
+    font-size: 12.5px;
+    line-height: 20px;
+  }
+}
+
+@media (max-width: 719px) {
+  /* 상세 이미지는 모바일에서 풀블리드 */
+  .k-pd-detail .k-detail-img {
+    width: calc(100% + 32px);
+    max-width: none;
+    margin-left: -16px;
+    margin-right: -16px;
+    border-radius: 0;
+  }
+  .k-dsec--plain .k-detail-img {
+    width: calc(100% + 32px);
+    margin-left: -16px;
+  }
+}
