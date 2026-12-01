@@ -157,6 +157,7 @@ export function trimProduct(pageProps) {
   for (const u of cd.productImages || []) pushImg(typeof u === 'string' ? u : u?.image || u?.url);
 
   const rec = {
+    trim: 2,
     no: p.no,
     name: p.name || '',
     short: p.shortDescription || '',
