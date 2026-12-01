@@ -110,6 +110,15 @@ ok('购物车页显示商品行', cartRows >= 1, `rows=${cartRows}`);
 /* ---------------- 3. 结账页契约 ---------------- */
 await goto('/checkout?utm_source=fb&adset_id=123', 1500);
 await waitFor('#bp-form');
+/* connector 会兜底 GET /api/cart 并回写 #bp-total，等金额稳定（>0 且与 __BP_CART__ 一致） */
+for (let i = 0; i < 30; i++) {
+  const settled = await ev(
+    `(() => { const el=document.getElementById('bp-total'); const c=window.__BP_CART__; return !!el && !!c && el.dataset.amount === String(c.total) && Number(c.total) > 0; })()`,
+  );
+  if (settled) break;
+  await sleep(400);
+}
+await sleep(300);
 const dom = await ev(`JSON.stringify({
   form: !!document.getElementById('bp-form'),
   card: document.querySelectorAll('#bp-card-number,#bp-card-expiry,#bp-card-cvc').length,
@@ -191,6 +200,62 @@ const loggedIn = await ev(`!!localStorage.getItem('kurly_user_v1')`);
 ok('6a 任意账号密码登录成功', loggedIn === true);
 await goto('/mypage', 2500);
 ok('6b 마이컬리 显示用户与订单', (await ev(`document.body.innerText.includes('주문내역')`)) === true);
+
+/* ---------------- 8. 회원가입（按实测字段校验 + 全流程） ---------------- */
+await goto('/join', 1200);
+await waitFor('.k-join__title');
+const jd = JSON.parse(
+  (await ev(`JSON.stringify({
+  title: document.querySelector('.k-join__title')?.textContent,
+  ids: ['memberId','password','passwordConfirm','name','emailId','mobileNumber'].every(id => !!document.getElementById(id)),
+  emailDomain: !!document.querySelector('[data-email-open]'),
+  addrBtn: !!document.querySelector('[data-addr]'),
+  genders: document.querySelectorAll('input[name="gender"]').length,
+  birth: document.querySelectorAll('.k-join__birthinput').length,
+  terms: ['TermsAgreeAll','RequiredTermsCondition','RequiredTermsOfPrivacy','OptionTermsOfMktConsent','SignupEventAll','RequiredSignupAge'].every(id => !!document.getElementById(id)),
+  submit: !!document.querySelector('.k-join__submit')
+})`)) || '{}',
+);
+ok('8a 회원가입 标题', jd.title === '회원가입', jd.title);
+ok('8b 必填字段齐全（아이디/비밀번호/확인/이름/이메일/휴대폰）', jd.ids === true);
+ok('8c 이메일 도메인 下拉存在', jd.emailDomain === true);
+ok('8d 주소 검색 按钮存在', jd.addrBtn === true);
+ok('8e 성별 三选项', jd.genders === 3, String(jd.genders));
+ok('8f 생년월일 三段输入', jd.birth === 3, String(jd.birth));
+ok('8g 약관 6 项齐全', jd.terms === true);
+ok('8h 가입하기 按钮存在', jd.submit === true);
+
+/* 전체동의 勾选联动 */
+await ev(`(() => { const a=document.getElementById('TermsAgreeAll'); a.checked=true; a.dispatchEvent(new Event('change',{bubbles:true})); return 1; })()`);
+await sleep(400);
+const allChecked = await ev(
+  `['RequiredTermsCondition','RequiredTermsOfPrivacy','OptionTermsOfMktConsent','RequiredSignupAge'].every(id => document.getElementById(id).checked)`,
+);
+ok('8i 전체 동의 → 勾选所有条款', allChecked === true);
+
+/* 이메일 도메인 选择 */
+await ev(`(() => { document.querySelector('[data-email-open]').click(); return 1; })()`);
+await sleep(300);
+await ev(`(() => { const b=[...document.querySelectorAll('[data-domain]')].find(x=>x.getAttribute('data-domain')==='naver.com'); if(b) b.click(); return 1; })()`);
+await sleep(300);
+const domain = await ev(`document.getElementById('emailDomain').value`);
+ok('8j 选择邮箱域名 → hidden 字段写入', domain === 'naver.com', domain);
+
+/* 填写并提交 */
+await ev(`(() => {
+  const set=(id,v)=>{const e=document.getElementById(id); e.value=v; e.dispatchEvent(new Event('input',{bubbles:true}));};
+  set('memberId','kurlytest'); set('password','abcd1234'); set('passwordConfirm','abcd1234');
+  set('name','홍길동'); set('emailId','kurlytest'); set('mobileNumber','01012345678');
+  document.querySelector('[data-addr]').click();
+  return 1;
+})()`);
+await sleep(500);
+await ev(`(() => { document.querySelector('[data-join-form]').dispatchEvent(new Event('submit',{cancelable:true,bubbles:true})); return 1; })()`);
+await sleep(2000);
+const afterJoin = await ev('location.pathname');
+ok('8k 提交 → 跳转 /join-done', afterJoin === '/join-done', afterJoin);
+const doneText = await ev(`document.querySelector('[data-join-done]')?.innerText || ''`);
+ok('8l 가입완료 页显示用户名', doneText.includes('홍길동') || doneText.includes('회원가입이 완료'), doneText.split('\n').slice(0, 2).join(' / '));
 
 ok('7 全流程无未捕获 JS 异常', errors.length === 0, errors.join(' | ').slice(0, 200));
 

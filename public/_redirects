@@ -17,3 +17,8 @@
 /user-guide/delivery /delivery-guide.html 200
 /market-benefit      /collection.html  200
 /order/*             /order.html       200
+
+/join-done           /join-done.html    200
+/member/login        /login.html        200
+/member/signup       /join.html         200
+/member/join         /join.html         200

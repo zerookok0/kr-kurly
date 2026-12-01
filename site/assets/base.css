@@ -2514,181 +2514,6 @@ p {
   overflow: hidden;
 }
 
-/* =============================  로그인 / 가입  ============================= */
-.k-auth {
-  max-width: 420px;
-  margin: 0 auto;
-  padding: 54px 0 90px;
-}
-
-.k-auth h1 {
-  font-size: 26px;
-  font-weight: 700;
-  text-align: center;
-  letter-spacing: -0.6px;
-}
-
-.k-auth .k-auth-sub {
-  margin: 8px 0 26px;
-  text-align: center;
-  font-size: 13px;
-  color: var(--txt-2);
-}
-
-.k-auth-form {
-  display: grid;
-  gap: 10px;
-}
-
-.k-auth-form input {
-  width: 100%;
-  height: 50px;
-  padding: 0 14px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius);
-  outline: none;
-  font-size: 13.5px;
-}
-
-.k-auth-form input:focus {
-  border-color: var(--k-purple);
-}
-
-.k-auth-links {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 10px;
-  font-size: 12px;
-  color: var(--txt-2);
-}
-
-.k-auth-links a:hover {
-  color: var(--k-purple);
-}
-
-.k-auth-bottom {
-  margin-top: 18px;
-  text-align: center;
-  font-size: 12.5px;
-  color: var(--txt-2);
-}
-
-.k-auth-bottom a {
-  color: var(--k-purple);
-  font-weight: 700;
-  text-decoration: underline;
-}
-
-.k-join-steps {
-  display: flex;
-  justify-content: center;
-  gap: 26px;
-  margin: 8px 0 26px;
-  font-size: 12px;
-  color: #bbb;
-}
-
-.k-join-steps li.is-active {
-  color: var(--k-purple);
-  font-weight: 700;
-}
-
-.k-terms-box {
-  height: 130px;
-  overflow-y: auto;
-  padding: 12px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius);
-  background: var(--bg-3);
-  font-size: 12px;
-  color: #666;
-  line-height: 1.7;
-}
-
-/* 마이페이지 */
-.k-mypage {
-  display: grid;
-  grid-template-columns: 190px minmax(0, 1fr);
-  gap: 28px;
-  padding: 30px 0 70px;
-  align-items: start;
-}
-
-.k-mypage-nav {
-  border: 1px solid var(--line-3);
-  border-radius: var(--radius);
-  overflow: hidden;
-}
-
-.k-mypage-nav a {
-  display: block;
-  padding: 12px 16px;
-  font-size: 12.5px;
-  color: var(--txt-3);
-  border-bottom: 1px solid var(--line-3);
-}
-
-.k-mypage-nav a:last-child {
-  border-bottom: 0;
-}
-
-.k-mypage-nav a.is-active,
-.k-mypage-nav a:hover {
-  color: var(--k-purple);
-  background: var(--k-purple-50);
-  font-weight: 700;
-}
-
-.k-mypage-card {
-  border: 1px solid var(--line-3);
-  border-radius: var(--radius-lg);
-  padding: 22px;
-  margin-bottom: 14px;
-}
-
-.k-mypage-card h2 {
-  font-size: 16px;
-  font-weight: 700;
-  margin-bottom: 14px;
-}
-
-.k-order-row {
-  display: flex;
-  gap: 12px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line-3);
-  font-size: 12.5px;
-  align-items: center;
-}
-
-.k-order-row:last-child {
-  border-bottom: 0;
-}
-
-.k-order-row img {
-  width: 46px;
-  height: 52px;
-  object-fit: cover;
-  border-radius: var(--radius);
-  background: var(--bg-2);
-}
-
-.k-order-row .k-order-no {
-  font-weight: 700;
-  color: var(--k-purple);
-}
-
-.k-order-row .k-order-status {
-  margin-left: auto;
-  padding: 3px 8px;
-  border-radius: 10px;
-  background: var(--k-purple-50);
-  color: var(--k-purple);
-  font-size: 11px;
-  font-weight: 700;
-}
-
 /* =============================  정책 페이지  ============================= */
 .k-doc {
   padding: 34px 0 80px;
@@ -4277,5 +4102,1072 @@ p {
   .k-dsec--plain .k-detail-img {
     width: calc(100% + 32px);
     margin-left: -16px;
+  }
+}
+
+/* ==========================================================================
+   로그인 / 회원가입 —— 1:1 复刻 kurly.com（实测于 2026-12-01）
+   登录：容器 min-width 1050 / flex column / gap 30 / margin 90px 0 60px
+        表单 340 居中 · 输入 54 高 r4 1px #ddd · 按钮组 padding 30 0 24 gap 10
+   注册：容器 min-width 1050 / margin 50px 0 60px · 标题 28/35 500 center ls-1
+        表单 640 · 行 padding 10px 20px（label 139 / action 120）
+   ========================================================================== */
+
+/* ----------------------------- 공통 ----------------------------- */
+.k-auth,
+.k-join {
+  min-width: 1050px;
+  margin-top: 90px;
+  margin-bottom: 60px;
+  background-color: #fff;
+  display: flex;
+  flex-direction: column;
+  row-gap: 30px;
+}
+
+.k-join {
+  margin-top: 50px;
+  display: block;
+}
+
+/* ----------------------------- 로그인 ----------------------------- */
+.k-auth__title {
+  margin: 0;
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 20px;
+  text-align: center;
+  color: #333;
+}
+
+.k-auth__wrap {
+  width: 340px;
+  margin: 0 auto;
+  letter-spacing: -0.6px;
+}
+
+.k-auth__notice {
+  display: flex;
+  flex-direction: column;
+  row-gap: 16px;
+  margin: 6px 0 16px;
+}
+
+.k-auth__noticebox {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background-color: #f2f5f8;
+}
+
+.k-auth__noticetext {
+  margin: 0;
+  color: #848f9a;
+  text-align: center;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.k-auth__field {
+  padding-bottom: 12px;
+}
+
+.k-auth__field:first-of-type {
+  margin-bottom: 5px;
+}
+
+.k-auth__fieldinner {
+  position: relative;
+  height: 48px;
+}
+
+.k-auth__input {
+  width: 100%;
+  height: 54px;
+  padding: 0 11px 1px 15px;
+  border-radius: 4px;
+  border: 1px solid #ddd;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #333;
+  outline: none;
+  box-sizing: border-box;
+  background-color: #fff;
+}
+
+.k-auth__input::placeholder {
+  color: #999;
+}
+
+.k-auth__input:focus {
+  border: 1px solid #333;
+}
+
+.k-auth__links {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+.k-auth__link {
+  color: #333;
+  cursor: pointer;
+}
+
+.k-auth__link:hover {
+  color: #5f0080;
+  text-decoration: underline;
+}
+
+.k-auth__sep {
+  width: 1px;
+  height: 10px;
+  margin: 3px 6px 0;
+  background-color: #333;
+}
+
+.k-auth__btns {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 30px 0 24px;
+}
+
+.k-auth__submit,
+.k-auth__outline {
+  display: block;
+  padding: 0 10px;
+  text-align: center;
+  overflow: hidden;
+  width: 100%;
+  height: 54px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.k-auth__submit {
+  color: #fff;
+  background-color: #5f0080;
+  border: 0;
+}
+
+.k-auth__submit:hover {
+  background-color: #4b0066;
+}
+
+.k-auth__submit:disabled {
+  background-color: #ddd;
+}
+
+.k-auth__outline {
+  color: #5f0080;
+  background-color: #fff;
+  border: 1px solid #5f0080;
+}
+
+.k-auth__outline:hover {
+  background-color: #faf3fd;
+}
+
+.k-auth__outline:disabled {
+  border-color: #ddd;
+  color: #ddd;
+}
+
+.k-auth__btntext {
+  display: inline-block;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.k-auth__simple {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.k-auth__simpletitle {
+  margin: 0;
+  padding: 24px 0 26px;
+  font-size: 14px;
+  line-height: 20px;
+  color: #333;
+  font-weight: 400;
+}
+
+.k-auth__social {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 54px;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.k-auth__social p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.k-auth__social--naver {
+  background-color: #03c75a;
+  color: #fff;
+}
+
+.k-auth__social--kakao {
+  background-color: #fee500;
+  color: #000;
+}
+
+/* ----------------------------- 회원가입 ----------------------------- */
+.k-join__title {
+  margin: 0 0 50px;
+  font-size: 28px;
+  line-height: 35px;
+  font-weight: 500;
+  text-align: center;
+  letter-spacing: -1px;
+  color: #333;
+}
+
+.k-join__formwrap {
+  width: 640px;
+  margin: 0 auto;
+  letter-spacing: -0.2px;
+}
+
+.k-join__required {
+  padding-bottom: 10px;
+  border-bottom: 2px solid #333;
+  font-size: 12px;
+  color: #666;
+  line-height: 17px;
+  text-align: right;
+}
+
+.k-join__star {
+  color: #ee6a7b;
+}
+
+.k-join__group {
+  padding: 0;
+}
+
+.k-join__row {
+  display: inline-flex;
+  flex-direction: row;
+  width: 100%;
+  padding: 10px 20px;
+  box-sizing: border-box;
+}
+
+.k-join__labelbox {
+  width: 139px;
+  padding-top: 12px;
+  flex: none;
+}
+
+.k-join__label {
+  font-weight: 500;
+  color: #333;
+  line-height: 20px;
+  font-size: 14px;
+}
+
+.k-join__label--strong {
+  font-weight: 600;
+}
+
+.k-join__valuebox {
+  flex: 1 1 0%;
+  min-width: 0;
+}
+
+.k-join__actionbox {
+  width: 120px;
+  margin-left: 8px;
+  flex: none;
+}
+
+.k-join__actionbox > button {
+  height: 44px;
+  border-radius: 3px;
+}
+
+.k-join__fieldinner {
+  position: relative;
+  height: 48px;
+}
+
+.k-join__input {
+  width: 100%;
+  height: 46px;
+  padding: 0 11px 1px 15px;
+  border-radius: 4px;
+  border: 1px solid #ddd;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #333;
+  outline: none;
+  box-sizing: border-box;
+  background-color: #fff;
+}
+
+.k-join__input::placeholder {
+  color: #999;
+}
+
+.k-join__input:focus {
+  border: 1px solid #333;
+}
+
+/* 이메일 */
+.k-join__emailbox {
+  position: relative;
+  height: 48px;
+  border-radius: 4px;
+  border: 1px solid #ddd;
+  display: flex;
+  align-items: center;
+  background: #fff;
+}
+
+.k-join__emailbox:focus-within {
+  border-color: #333;
+}
+
+.k-join__emailbox .k-join__input {
+  flex: 1 1 0%;
+  border: 0;
+  height: 46px;
+  padding: 0 0 1px 15px;
+}
+
+.k-join__at {
+  padding: 0 4px;
+  color: #666;
+  font-size: 16px;
+}
+
+.k-join__selectwrap {
+  position: relative;
+  width: 143px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.k-join__selecttext {
+  flex: 1 1 auto;
+  text-align: left;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #333;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.k-join__selecttext.is-empty {
+  color: #999;
+}
+
+.k-join__selectbtn {
+  width: 36px;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+}
+
+.k-join__selectbtn img {
+  width: 24px;
+  height: 24px;
+}
+
+.k-join__selectlist {
+  position: absolute;
+  right: 0;
+  top: 48px;
+  z-index: 30;
+  width: 143px;
+  max-height: 240px;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  display: none;
+  padding: 4px 0;
+}
+
+.k-join__selectlist.is-open {
+  display: block;
+}
+
+.k-join__selectlist button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 8px 14px;
+  font-size: 14px;
+  color: #333;
+  background: none;
+  border: 0;
+}
+
+.k-join__selectlist button:hover {
+  background: #f7f7f7;
+  color: #5f0080;
+}
+
+/* 휴대폰 / 주소 보조 버튼 */
+.k-join__outline {
+  display: block;
+  padding: 0 10px;
+  text-align: center;
+  overflow: hidden;
+  width: 100%;
+  height: 44px;
+  border-radius: 3px;
+  color: #5f0080;
+  background-color: #fff;
+  border: 1px solid #5f0080;
+  cursor: pointer;
+}
+
+.k-join__outline:disabled {
+  border-color: #ddd;
+  color: #ddd;
+  cursor: default;
+}
+
+.k-join__addrbtn {
+  display: block;
+  padding: 0 10px;
+  text-align: center;
+  overflow: hidden;
+  width: 100%;
+  height: 44px;
+  border-radius: 4px;
+  color: #5f0080;
+  background-color: #fff;
+  border: 1px solid #5f0080;
+  cursor: pointer;
+}
+
+.k-join__addrbtn > .k-join__btntext {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.k-join__addricon {
+  width: 18px;
+  height: 18px;
+  vertical-align: -4px;
+  margin-right: 4px;
+}
+
+.k-join__hint {
+  display: block;
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 18px;
+  color: #666;
+}
+
+.k-join__addrvalue {
+  display: block;
+  margin-top: 8px;
+  font-size: 14px;
+  color: #333;
+}
+
+.k-join__btntext {
+  display: inline-block;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+/* 라디오（성별 / 추가입력） */
+.k-join__fl {
+  display: flex;
+  flex-direction: row;
+}
+
+.k-join__fl.between {
+  justify-content: space-between;
+}
+
+.k-join__inline {
+  display: flex;
+  flex-direction: row;
+}
+
+.k-join__radio {
+  position: relative;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.k-join__radioinput {
+  overflow: hidden;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip: rect(0, 0, 0, 0);
+}
+
+.k-join__radioCircle {
+  min-width: 24px;
+  min-height: 24px;
+  display: inline-block;
+  position: relative;
+  border-radius: 50%;
+  background-color: #fff;
+  border: 1px solid #ddd;
+  box-sizing: border-box;
+}
+
+.k-join__radioCircle::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background-color: transparent;
+}
+
+.k-join__radioinput:checked + .k-join__radioCircle {
+  background-color: #5f0080;
+  border-color: #5f0080;
+}
+
+.k-join__radioinput:checked + .k-join__radioCircle::after {
+  background-color: #fff;
+}
+
+.k-join__radiotext {
+  position: relative;
+  font-size: 16px;
+  margin-left: 12px;
+  color: #333;
+}
+
+/* 생년월일 */
+.k-join__birth {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  padding: 0 15px;
+  box-sizing: border-box;
+  background: #fff;
+}
+
+.k-join__birthcell {
+  position: relative;
+  height: 40px;
+  flex: 1 1 0%;
+}
+
+.k-join__birthinput {
+  width: 100%;
+  height: 40px;
+  padding: 0 11px 1px 15px;
+  border-radius: 4px;
+  border: 1px solid #ddd;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 38px;
+  color: #333;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.k-join__birthinput:focus {
+  border: 1px solid #333;
+}
+
+.k-join__dash {
+  width: 20px;
+  height: 1px;
+  background: transparent;
+  flex: none;
+}
+
+/* 구분선 + 약관 */
+.k-join__divider {
+  padding: 10px 0;
+  border-bottom: 1px solid #333;
+}
+
+.k-join__group--terms .k-join__row {
+  padding: 10px 0 10px 20px;
+}
+
+.k-join__group--terms .k-join__labelbox {
+  width: auto;
+  padding-top: 0;
+  padding-bottom: 8px;
+  width: 100%;
+}
+
+.k-join__group--terms .k-join__row {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.k-join__group--terms .k-join__valuebox {
+  width: 100%;
+}
+
+.k-join__group--terms .k-join__actionbox {
+  display: none;
+}
+
+.k-join__termslist {
+  width: 100%;
+}
+
+.k-join__termsrow {
+  display: flex;
+  padding: 8px 0;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.k-join__termsrow--all {
+  align-items: flex-start;
+  flex-direction: column;
+  padding-top: 6px;
+}
+
+.k-join__termsrow--ad {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.k-join__termslabel {
+  display: flex;
+  align-items: center;
+}
+
+.k-join__termsdesc {
+  margin: 0;
+  font-size: 14px;
+  color: #666;
+  padding-top: 4px;
+  padding-left: 36px;
+  line-height: 20px;
+}
+
+.k-join__termsdivider {
+  width: 100%;
+  border-bottom: 1px solid #f4f4f4;
+  margin: 4px 0;
+}
+
+.k-join__termsopt {
+  padding-left: 5px;
+  color: #999;
+  font-size: 14px;
+  word-break: keep-all;
+}
+
+.k-join__termsarrow {
+  padding-right: 22px;
+  color: #5f0080;
+  letter-spacing: 0;
+}
+
+.k-join__termsarrow::after {
+  content: "";
+  display: inline-block;
+  margin-left: 4px;
+  width: 6px;
+  height: 9px;
+  background: url("https://res.kurly.com/dist/kurlymall-nx/_next/static/media/ico_arrow_6x11.26u1k14dahe9z.svg") 50% 50% / 6px 9px no-repeat;
+}
+
+.k-join__adchannels {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding-left: 34px;
+  padding-top: 6px;
+}
+
+/* 체크박스 */
+.k-join__chk {
+  position: relative;
+  display: flex;
+  align-items: center;
+  vertical-align: top;
+  line-height: normal;
+  color: #333;
+  padding: 0;
+  font-weight: 400;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.k-join__chk--sm {
+  font-size: 14px;
+}
+
+.k-join__chkinput {
+  overflow: hidden;
+  position: absolute;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+}
+
+.k-join__chkbox {
+  margin-right: 12px;
+  display: inline-flex;
+}
+
+.k-join__chkbox--sm {
+  margin-right: 8px;
+}
+
+.k-join__chkbox svg {
+  vertical-align: middle;
+  width: 24px;
+  height: 24px;
+}
+
+.k-join__chkbox--sm svg {
+  width: 18px;
+  height: 18px;
+}
+
+.k-join__chkinput:checked + .k-join__chkbox svg path:first-child {
+  stroke: #5f0080;
+  fill: #5f0080;
+}
+
+.k-join__chkinput:checked + .k-join__chkbox svg path:last-child {
+  stroke: #fff;
+}
+
+/* 가입 버튼 */
+.k-join__submitwrap {
+  display: flex;
+  justify-content: center;
+  border-top: 1px solid #f7f7f7;
+  padding: 40px 0;
+}
+
+.k-join__submit {
+  display: block;
+  padding: 0 10px;
+  text-align: center;
+  overflow: hidden;
+  width: 100%;
+  height: 52px;
+  border-radius: 6px;
+  color: #fff;
+  background-color: #5f0080;
+  border: 0;
+  cursor: pointer;
+}
+
+.k-join__submit:hover {
+  background-color: #4b0066;
+}
+
+.k-join__submit:disabled {
+  background-color: #ddd;
+  cursor: default;
+}
+
+
+/* =============================  마이페이지（恢复） ============================= */
+/* 마이페이지 */
+.k-mypage {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 28px;
+  padding: 30px 0 70px;
+  align-items: start;
+}
+
+.k-mypage-nav {
+  border: 1px solid var(--line-3);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.k-mypage-nav a {
+  display: block;
+  padding: 12px 16px;
+  font-size: 12.5px;
+  color: var(--txt-3);
+  border-bottom: 1px solid var(--line-3);
+}
+
+.k-mypage-nav a:last-child {
+  border-bottom: 0;
+}
+
+.k-mypage-nav a.is-active,
+.k-mypage-nav a:hover {
+  color: var(--k-purple);
+  background: var(--k-purple-50);
+  font-weight: 700;
+}
+
+.k-mypage-card {
+  border: 1px solid var(--line-3);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  margin-bottom: 14px;
+}
+
+.k-mypage-card h2 {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.k-order-row {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line-3);
+  font-size: 12.5px;
+  align-items: center;
+}
+
+.k-order-row:last-child {
+  border-bottom: 0;
+}
+
+.k-order-row img {
+  width: 46px;
+  height: 52px;
+  object-fit: cover;
+  border-radius: var(--radius);
+  background: var(--bg-2);
+}
+
+.k-order-row .k-order-no {
+  font-weight: 700;
+  color: var(--k-purple);
+}
+
+.k-order-row .k-order-status {
+  margin-left: auto;
+  padding: 3px 8px;
+  border-radius: 10px;
+  background: var(--k-purple-50);
+  color: var(--k-purple);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   로그인 / 회원가입 —— 移动端适配（≤ 899 / ≤ 719）
+   说明：kurly.com 桌面路由固定 min-width:1050px（实测 390 视口下容器仍是 1050），
+   其移动端登录在独立子域 login.kurly.com（本网络环境不可达，无法取样）。
+   这里保留桌面端 1:1（实测 52/52 + 43/43 一致），仅在小屏放开 min-width 并重排，
+   保证手机端可用、不出现横向滚动。
+   ========================================================================== */
+@media (max-width: 1099px) {
+  .k-auth,
+  .k-join {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+@media (max-width: 899px) {
+  .k-auth {
+    margin-top: 40px;
+    margin-bottom: 40px;
+    row-gap: 22px;
+    padding: 0 16px;
+    box-sizing: border-box;
+  }
+  .k-auth__wrap {
+    width: 100%;
+    max-width: 340px;
+  }
+  .k-auth__title {
+    font-size: 20px;
+  }
+  .k-auth__btns {
+    padding: 22px 0 18px;
+  }
+  .k-auth__input,
+  .k-auth__submit,
+  .k-auth__outline,
+  .k-auth__social {
+    height: 52px;
+  }
+
+  .k-join {
+    margin-top: 28px;
+    margin-bottom: 40px;
+    padding: 0 16px;
+    box-sizing: border-box;
+  }
+  .k-join__title {
+    font-size: 22px;
+    line-height: 30px;
+    letter-spacing: -0.6px;
+    margin-bottom: 24px;
+  }
+  .k-join__formwrap {
+    width: 100%;
+  }
+  /* 行改为「标签在上、字段在下」 */
+  .k-join__row {
+    display: block;
+    padding: 8px 0;
+  }
+  .k-join__labelbox {
+    width: auto;
+    padding-top: 0;
+    padding-bottom: 6px;
+  }
+  .k-join__label {
+    font-size: 13px;
+  }
+  .k-join__valuebox {
+    width: 100%;
+  }
+  .k-join__actionbox {
+    width: 100%;
+    margin-left: 0;
+    margin-top: 8px;
+  }
+  .k-join__actionbox > button {
+    height: 46px;
+  }
+  .k-join__fieldinner {
+    height: 46px;
+  }
+  .k-join__input,
+  .k-join__selecttext,
+  .k-join__birthinput {
+    font-size: 15px;
+  }
+  .k-join__input {
+    height: 46px;
+  }
+  .k-join__emailbox {
+    height: 46px;
+  }
+  .k-join__emailbox .k-join__input {
+    height: 44px;
+    min-width: 0;
+  }
+  .k-join__selectwrap {
+    width: 120px;
+  }
+  .k-join__selectlist {
+    width: 120px;
+    top: 46px;
+  }
+  .k-join__at {
+    padding: 0 2px;
+    font-size: 15px;
+  }
+  .k-join__birth {
+    height: 46px;
+    padding: 0 10px;
+  }
+  .k-join__birthinput {
+    height: 38px;
+    padding: 0 8px 1px 10px;
+  }
+  .k-join__fl.between {
+    flex-wrap: wrap;
+    gap: 12px 18px;
+  }
+  .k-join__radiotext {
+    font-size: 15px;
+    margin-left: 8px;
+  }
+  .k-join__radioCircle {
+    min-width: 22px;
+    min-height: 22px;
+  }
+  /* 약관：整段左对齐，去掉右侧箭头列 */
+  .k-join__group--terms .k-join__row {
+    padding: 10px 0;
+  }
+  .k-join__termsrow {
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .k-join__termsarrow {
+    display: none;
+  }
+  .k-join__chk {
+    font-size: 14px;
+    align-items: flex-start;
+  }
+  .k-join__chkbox {
+    margin-right: 8px;
+    flex: none;
+  }
+  .k-join__chkbox svg {
+    width: 20px;
+    height: 20px;
+    margin-top: -2px;
+  }
+  .k-join__termsopt {
+    padding-left: 0;
+    font-size: 13px;
+    flex: none;
+  }
+  .k-join__termsdesc {
+    padding-left: 28px;
+    font-size: 12.5px;
+    line-height: 18px;
+  }
+  .k-join__adchannels {
+    padding-left: 28px;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .k-join__submitwrap {
+    padding: 26px 0 10px;
+  }
+  .k-join__submit {
+    height: 52px;
+  }
+  .k-join__hint {
+    margin-top: 6px;
   }
 }

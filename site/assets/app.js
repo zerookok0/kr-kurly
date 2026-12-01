@@ -124,6 +124,20 @@
     cart: function (total) {
       return getJSON('/api/cart?total=' + (Number(total) || 0));
     },
+    pushCart: function (payload) {
+      return fetch('/api/cart', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload || {}),
+      })
+        .then(function (r) {
+          return r.ok ? r.json() : null;
+        })
+        .catch(function () {
+          return null;
+        });
+    },
   };
 
   /* ------------------------------ 购物车 ------------------------------ */

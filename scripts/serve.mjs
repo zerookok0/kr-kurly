@@ -144,21 +144,55 @@ const server = http.createServer((req, res) => {
   if (p === '/api/cart') {
     const cookies = parseCookies(req);
     const number = cookies.kurly_order || newOrderNo();
-    const total = Number(url.searchParams.get('total') || 0);
-    return send(
-      res,
-      200,
-      JSON.stringify({
-        order_number: number,
-        currency: 'KRW',
-        total,
-        total_amount: total ? total.toLocaleString('ko-KR') + '원' : '0원',
-        items: [],
-        locale: 'ko',
-      }),
-      'application/json; charset=utf-8',
-      { 'Set-Cookie': `kurly_order=${encodeURIComponent(number)}; Path=/; Max-Age=86400; SameSite=Lax` },
-    );
+    const readSaved = () => {
+      if (!cookies.kurly_cart) return null;
+      try {
+        return JSON.parse(decodeURIComponent(cookies.kurly_cart));
+      } catch {
+        return null;
+      }
+    };
+    const setOrder = (extra) => ({ 'Set-Cookie': [`kurly_order=${encodeURIComponent(number)}; Path=/; Max-Age=86400; SameSite=Lax`].concat(extra || []) });
+
+    if (req.method === 'POST') {
+      let body = '';
+      req.on('data', (c) => (body += c));
+      req.on('end', () => {
+        let j = {};
+        try { j = JSON.parse(body || '{}'); } catch {}
+        const items = (Array.isArray(j.items) ? j.items : []).slice(0, 40).map((it) => ({
+          name: String(it.name || '').slice(0, 60),
+          qty: Math.max(1, Math.round(Number(it.qty) || 1)),
+          price: Math.round(Number(it.price) || 0),
+          no: it.no || null,
+        }));
+        const out = {
+          order_number: String(j.order_number || number),
+          currency: String(j.currency || 'KRW'),
+          total: Math.round(Number(j.total) || 0),
+          total_amount: String(j.total_amount || ''),
+          items,
+          locale: String(j.locale || 'ko'),
+        };
+        send(res, 200, JSON.stringify(out), 'application/json; charset=utf-8', {
+          'Set-Cookie': [`kurly_order=${encodeURIComponent(out.order_number)}; Path=/; Max-Age=86400; SameSite=Lax`,
+            `kurly_cart=${encodeURIComponent(JSON.stringify(out))}; Path=/; Max-Age=21600; SameSite=Lax`],
+        });
+      });
+      return;
+    }
+
+    const saved = readSaved();
+    let out = saved || { order_number: number, currency: 'KRW', total: 0, total_amount: '0원', items: [], locale: 'ko' };
+    if (!saved) {
+      const qTotal = Math.round(Number(url.searchParams.get('total') || 0));
+      if (qTotal > 0) {
+        out.total = qTotal;
+        out.total_amount = qTotal.toLocaleString('ko-KR') + '원';
+      }
+    }
+    if (!out.order_number) out.order_number = number;
+    return send(res, 200, JSON.stringify(out), 'application/json; charset=utf-8', setOrder());
   }
 
   if (p === '/api/checkout' && req.method === 'POST') {

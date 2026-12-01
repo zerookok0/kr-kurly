@@ -249,19 +249,60 @@
     bindPay();
     bindPurchase();
 
-    /* 购物车数据：优先服务端 /api/cart（拿到最终单号），金额以本地购物车为准 */
+    /* 购物车数据：先把本地购物车 POST 给服务端（connector 会兜底 GET /api/cart，
+       若服务端返回空车会把 #bp-total 覆写成 0），再读回来拿最终单号。 */
+    var payload = cartPayload();
     K.api
-      .cart(cartPayload().total)
+      .pushCart(payload)
       .then(function (server) {
-        var payload = cartPayload();
-        if (server && server.order_number) payload.order_number = server.order_number;
-        paintBPCart(payload);
-        if (global.PX) global.PX.initiateCheckout(K.cart.state());
+        applyCart(payload, server);
       })
       .catch(function () {
-        paintBPCart(cartPayload());
-        if (global.PX) global.PX.initiateCheckout(K.cart.state());
+        applyCart(payload, null);
       });
+
+    /* 兜底：connector 的 fetchCartOnce 可能晚到并覆写金额 → 站点在稍后重新声明一次 */
+    [1200, 2600].forEach(function (ms) {
+      setTimeout(function () {
+        reassertTotal();
+      }, ms);
+    });
+  }
+
+  /* 把本地购物车应用到 __BP_CART__ 与 DOM */
+  function applyCart(payload, server) {
+    var p = {
+      order_number: (server && server.order_number) || payload.order_number || '',
+      currency: K.currency,
+      total: K.num(payload.total),
+      total_amount: payload.total_amount,
+      items: payload.items,
+      locale: payload.locale,
+    };
+    paintBPCart(p);
+    if (global.PX) global.PX.initiateCheckout(K.cart.state());
+  }
+
+  /* 站点对金额的最终发言权（契约 §5.1：三处同源） */
+  function reassertTotal() {
+    var s = K.cart.state();
+    if (!s.items.length) return;
+    var c = global.__BP_CART__;
+    if (!c) return;
+    var amount = K.won(s.payTotal);
+    c.total = s.payTotal;
+    c.total_amount = amount;
+    c.items = s.items.map(function (it) {
+      return { name: it.name, qty: it.qty, price: it.price, no: it.no };
+    });
+    var totalEl = document.getElementById('bp-total');
+    if (totalEl) {
+      totalEl.textContent = amount;
+      totalEl.dataset.amount = String(s.payTotal);
+      totalEl.dataset.currency = K.currency;
+    }
+    var submitBtn = document.getElementById('bp-submit');
+    if (submitBtn) submitBtn.textContent = amount + ' 결제하기';
   }
 
   document.addEventListener('DOMContentLoaded', boot);

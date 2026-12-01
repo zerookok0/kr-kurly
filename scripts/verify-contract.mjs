@@ -58,10 +58,33 @@ for (const p of ['/bp/connector.js', '/bp/connector.css', '/bp/config.json', '/b
   ok('7 商品含 고시정보 notices', Array.isArray(j.notices));
 }
 {
-  const r = await fetch(BASE + '/api/cart?total=14950');
+  /* 契约 §5.2：先 POST 快照，再 GET 读回（connector 兜底 GET 时拿到真实购物车） */
+  const snap = {
+    order_number: 'ORD-CART-0001',
+    currency: 'KRW',
+    total: 14950,
+    total_amount: '14,950원',
+    items: [{ name: '테스트 상품', qty: 2, price: 5480, no: 1000480296 }],
+    locale: 'ko',
+  };
+  const pr = await fetch(BASE + '/api/cart', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(snap),
+  });
+  const allCookies = typeof pr.headers.getSetCookie === 'function' ? pr.headers.getSetCookie() : [pr.headers.get('set-cookie') || ''];
+  const cookie = allCookies
+    .map((c) => String(c).split(';')[0])
+    .filter(Boolean)
+    .join('; ');
+  const r = await fetch(BASE + '/api/cart', { headers: cookie ? { Cookie: cookie } : {} });
   const j = await r.json();
-  ok('8 /api/cart 200 且字段齐全', r.status === 200 && j.order_number && j.currency === 'KRW' && j.total === 14950, JSON.stringify(j).slice(0, 120));
-  ok('9 /api/cart total_amount 带货币符号', /원$/.test(j.total_amount || ''), j.total_amount);
+  ok('8a /api/cart POST→GET 回读一致', r.status === 200 && j.total === 14950 && j.items.length === 1, JSON.stringify(j).slice(0, 120));
+  ok('8b /api/cart 字段齐全', j.currency === 'KRW' && !!j.order_number && j.locale === 'ko', `order=${j.order_number}`);
+  ok('8c /api/cart total_amount 带货币符号', /원$/.test(j.total_amount || ''), j.total_amount);
+  const r2 = await fetch(BASE + '/api/cart?total=9900');
+  const j2 = await r2.json();
+  ok('8d /api/cart 无快照时 ?total= 兜底', r2.status === 200 && j2.total === 9900, `total=${j2.total}`);
 }
 {
   const r = await fetch(BASE + '/api/checkout', {
